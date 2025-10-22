@@ -1,0 +1,200 @@
+class ProductModel {
+  final int id;
+  final int? storeId;
+  final int categoryId;
+  final int? subcategoryId;
+  final String name;
+  final String slug;
+  final String? description;
+  final double price;
+  final double? oldPrice;
+  final double? discountPercentage;
+  final String? brand;
+  final String? model;
+  final String? warranty;
+  final int stock;
+  final String? image;
+  final List<String>? images;
+  final Map<String, dynamic>? attributes;
+  final List<String>? tags;
+  final double rating;
+  final int reviewsCount;
+  final int views;
+  final bool isFeatured;
+  final bool isTrending;
+  final bool isNew;
+  final bool isBestOffer;
+  final bool isActive;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final StoreBasicInfo? store;
+  final CategoryBasicInfo? category;
+
+  ProductModel({
+    required this.id,
+    this.storeId,
+    required this.categoryId,
+    this.subcategoryId,
+    required this.name,
+    required this.slug,
+    this.description,
+    required this.price,
+    this.oldPrice,
+    this.discountPercentage,
+    this.brand,
+    this.model,
+    this.warranty,
+    required this.stock,
+    this.image,
+    this.images,
+    this.attributes,
+    this.tags,
+    required this.rating,
+    required this.reviewsCount,
+    required this.views,
+    required this.isFeatured,
+    required this.isTrending,
+    required this.isNew,
+    required this.isBestOffer,
+    required this.isActive,
+    this.createdAt,
+    this.updatedAt,
+    this.store,
+    this.category,
+  });
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'] ?? 0,
+      storeId: json['store_id'],
+      categoryId: json['category_id'] ?? 0,
+      subcategoryId: json['subcategory_id'],
+      name: json['name'] ?? '',
+      slug: json['slug'] ?? '',
+      description: json['description'],
+      price: double.tryParse(json['price'].toString()) ?? 0.0,
+      oldPrice: json['old_price'] != null 
+          ? double.tryParse(json['old_price'].toString()) 
+          : null,
+      discountPercentage: json['discount_percentage'] != null 
+          ? double.tryParse(json['discount_percentage'].toString()) 
+          : null,
+      brand: json['brand'],
+      model: json['model'],
+      warranty: json['warranty'],
+      stock: json['stock'] ?? 0,
+      image: json['image'],
+      images: json['images'] != null 
+          ? List<String>.from(json['images']) 
+          : null,
+      attributes: json['attributes'],
+      tags: json['tags'] != null 
+          ? List<String>.from(json['tags']) 
+          : null,
+      rating: double.tryParse(json['rating'].toString()) ?? 0.0,
+      reviewsCount: json['reviews_count'] ?? 0,
+      views: json['views'] ?? 0,
+      isFeatured: json['is_featured'] ?? false,
+      isTrending: json['is_trending'] ?? false,
+      isNew: json['is_new'] ?? false,
+      isBestOffer: json['is_best_offer'] ?? false,
+      isActive: json['is_active'] ?? true,
+      createdAt: json['created_at'] != null 
+          ? DateTime.parse(json['created_at']) 
+          : null,
+      updatedAt: json['updated_at'] != null 
+          ? DateTime.parse(json['updated_at']) 
+          : null,
+      store: json['store'] != null 
+          ? StoreBasicInfo.fromJson(json['store']) 
+          : null,
+      category: json['category'] != null 
+          ? CategoryBasicInfo.fromJson(json['category']) 
+          : null,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'store_id': storeId,
+      'category_id': categoryId,
+      'subcategory_id': subcategoryId,
+      'name': name,
+      'slug': slug,
+      'description': description,
+      'price': price,
+      'old_price': oldPrice,
+      'discount_percentage': discountPercentage,
+      'brand': brand,
+      'model': model,
+      'warranty': warranty,
+      'stock': stock,
+      'image': image,
+      'images': images,
+      'attributes': attributes,
+      'tags': tags,
+      'rating': rating,
+      'reviews_count': reviewsCount,
+      'views': views,
+      'is_featured': isFeatured,
+      'is_trending': isTrending,
+      'is_new': isNew,
+      'is_best_offer': isBestOffer,
+      'is_active': isActive,
+    };
+  }
+
+  bool get isInStock => stock > 0;
+  bool get hasDiscount => oldPrice != null && oldPrice! > price;
+}
+
+class StoreBasicInfo {
+  final int id;
+  final String name;
+  final String slug;
+  final String? logo;
+  final bool isOfficial;
+
+  StoreBasicInfo({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.logo,
+    required this.isOfficial,
+  });
+
+  factory StoreBasicInfo.fromJson(Map<String, dynamic> json) {
+    return StoreBasicInfo(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? '',
+      slug: json['slug'] ?? '',
+      logo: json['logo'],
+      isOfficial: json['is_official'] ?? false,
+    );
+  }
+}
+
+class CategoryBasicInfo {
+  final int id;
+  final String name;
+  final String slug;
+  final String? icon;
+
+  CategoryBasicInfo({
+    required this.id,
+    required this.name,
+    required this.slug,
+    this.icon,
+  });
+
+  factory CategoryBasicInfo.fromJson(Map<String, dynamic> json) {
+    return CategoryBasicInfo(
+      id: json['id'] ?? 0,
+      name: json['name'] ?? '',
+      slug: json['slug'] ?? '',
+      icon: json['icon'],
+    );
+  }
+}
+
