@@ -385,8 +385,6 @@ class _CartScreenState extends State<CartScreen> {
                   _buildSummaryRow('Sous-total', cartProvider.subtotal),
                   if (cartProvider.shippingCost > 0)
                     _buildSummaryRow('Livraison', cartProvider.shippingCost),
-                  if (cartProvider.tax > 0)
-                    _buildSummaryRow('Taxes', cartProvider.tax),
                   if (cartProvider.discount > 0)
                     _buildSummaryRow(
                       'Réduction',

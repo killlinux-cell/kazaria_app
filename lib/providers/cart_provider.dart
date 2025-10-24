@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 import '../models/cart_model.dart';
 import '../models/product_model.dart';
 import '../services/cart_service.dart';
+import '../services/cart_reminder_service.dart';
 
 class CartProvider with ChangeNotifier {
   final CartService _cartService = CartService();
+  final CartReminderService _reminderService = CartReminderService();
   
   List<CartItemModel> _items = [];
   bool _isLoading = false;
@@ -30,7 +32,7 @@ class CartProvider with ChangeNotifier {
     (sum, item) => sum + item.total,
   );
   
-  double get total => subtotal + _shippingCost + _tax - _discount;
+  double get total => subtotal + _shippingCost - _discount; // Taxes retirées
   
   /// Charger le panier depuis l'API
   Future<void> loadCart() async {
@@ -63,6 +65,9 @@ class CartProvider with ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+    
+    // Démarrer le tracking du panier pour les rappels
+    _reminderService.startTracking(itemCount: itemCount);
   }
 
   /// Ajouter un produit au panier

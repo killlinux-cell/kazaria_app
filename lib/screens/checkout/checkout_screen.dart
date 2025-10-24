@@ -4,6 +4,7 @@ import '../../providers/cart_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/order_service.dart';
 import '../../services/address_service.dart';
+import '../../services/cart_reminder_service.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/custom_button.dart';
@@ -493,6 +494,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           await cartProvider.clearCart();
           
           if (mounted) {
+            // Annuler tous les rappels de panier
+            await CartReminderService().cartValidated();
+            
             Navigator.of(context).popUntil((route) => route.isFirst);
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(

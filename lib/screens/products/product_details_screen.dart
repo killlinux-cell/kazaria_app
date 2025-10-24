@@ -182,20 +182,24 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     onTap: () {
                       // TODO: Ouvrir galerie plein écran
                     },
-                    child: CachedNetworkImage(
-                      imageUrl: '${ApiConfig.imageBaseUrl}/${images[index]}',
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        color: AppColors.background,
-                        child: const Center(
-                          child: CircularProgressIndicator(),
+                    child: Container(
+                      color: AppColors.white,
+                      padding: const EdgeInsets.all(16),
+                      child: CachedNetworkImage(
+                        imageUrl: '${ApiConfig.imageBaseUrl}/${images[index]}',
+                        fit: BoxFit.contain, // Mieux pour ne pas déformer
+                        placeholder: (context, url) => Container(
+                          color: AppColors.background,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
                         ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        color: AppColors.background,
-                        child: const Icon(
-                          Icons.image_not_supported,
-                          size: 80,
+                        errorWidget: (context, url, error) => Container(
+                          color: AppColors.background,
+                          child: const Icon(
+                            Icons.image_not_supported,
+                            size: 80,
+                          ),
                         ),
                       ),
                     ),
@@ -204,25 +208,128 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               },
             ),
 
-            // Badges
-            Positioned(
-              top: 16,
-              left: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (widget.product.isNew)
-                    _buildBadge('NOUVEAU', AppColors.success),
-                  if (widget.product.hasDiscount)
-                    _buildBadge(
-                      '-${widget.product.discountPercentage?.toInt()}%',
-                      AppColors.error,
+            // Badge VEDETTE en haut à gauche
+            if (widget.product.isFeatured)
+              Positioned(
+                top: 120,
+                left: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [AppColors.warning, Colors.orange.shade700],
                     ),
-                  if (widget.product.isFeatured)
-                    _buildBadge('VEDETTE', AppColors.warning),
-                ],
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.warning.withOpacity(0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(
+                        Icons.star,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'VEDETTE',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
+
+            // Badge NOUVEAU en haut à gauche (sous VEDETTE)
+            if (widget.product.isNew)
+              Positioned(
+                top: widget.product.isFeatured ? 170 : 120,
+                left: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.success,
+                    borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(12),
+                      bottomRight: Radius.circular(12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.success.withOpacity(0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [
+                      Icon(
+                        Icons.new_releases,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'NOUVEAU',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+            // Badge RÉDUCTION en haut à droite
+            if (widget.product.hasDiscount)
+              Positioned(
+                top: 120,
+                right: 0,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.error,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      bottomLeft: Radius.circular(12),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.error.withOpacity(0.4),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    '-${widget.product.discountPercentage?.toInt()}%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ),
 
             // Indicateurs de page
             if (images.length > 1)
@@ -254,32 +361,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBadge(String text, Color color) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
         ),
       ),
     );
@@ -364,6 +445,49 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ],
             ],
           ),
+          
+          // Card économies réalisées
+          if (widget.product.hasDiscount)
+            Container(
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.success.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.success.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.success,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.savings,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Vous économisez ${Helpers.formatPrice(widget.product.oldPrice! - widget.product.price)}',
+                      style: const TextStyle(
+                        color: AppColors.success,
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          
           const SizedBox(height: 16),
 
           // Stock

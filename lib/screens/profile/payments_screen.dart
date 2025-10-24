@@ -13,6 +13,8 @@ class PaymentsScreen extends StatefulWidget {
 }
 
 class _PaymentsScreenState extends State<PaymentsScreen> {
+  String? _selectedPaymentMethod;
+
   @override
   void initState() {
     super.initState();
@@ -31,22 +33,24 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         foregroundColor: AppColors.white,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSizes.paddingLarge),
+        padding: const EdgeInsets.all(16), // Réduit de paddingLarge
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Section des méthodes de paiement disponibles
             _buildPaymentMethodsSection(),
-            
-            const SizedBox(height: AppSizes.paddingLarge),
-            
+
+            const SizedBox(height: 16), // Réduit
+
             // Section de l'historique des paiements
             _buildPaymentHistorySection(),
-            
-            const SizedBox(height: AppSizes.paddingLarge),
-            
+
+            const SizedBox(height: 16), // Réduit
+
             // Section d'aide
             _buildHelpSection(),
+            
+            const SizedBox(height: 16), // Espace en bas
           ],
         ),
       ),
@@ -56,14 +60,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget _buildPaymentMethodsSection() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSizes.paddingLarge),
+      padding: const EdgeInsets.all(16), // Réduit
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -72,62 +76,68 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Méthodes de paiement disponibles',
+            'Méthodes de paiement',
             style: AppTextStyles.h3.copyWith(
               color: AppColors.primary,
+              fontSize: 18, // Réduit
             ),
           ),
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+          const SizedBox(height: 12), // Réduit
+
           // Orange Money
           _buildPaymentMethodCard(
+            id: 'orange_money',
             icon: Icons.phone_android,
             title: 'Orange Money',
-            description: 'Paiement sécurisé avec Orange Money',
+            description: 'Paiement sécurisé',
             color: Colors.orange,
             isAvailable: true,
           ),
-          
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+
+          const SizedBox(height: 10), // Réduit
+
           // MTN Money
           _buildPaymentMethodCard(
+            id: 'mtn_money',
             icon: Icons.phone_android,
             title: 'MTN Money',
-            description: 'Paiement sécurisé avec MTN Money',
+            description: 'Paiement sécurisé',
             color: Colors.yellow.shade700,
             isAvailable: true,
           ),
-          
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+
+          const SizedBox(height: 10), // Réduit
+
           // Moov Money
           _buildPaymentMethodCard(
+            id: 'moov_money',
             icon: Icons.phone_android,
             title: 'Moov Money',
-            description: 'Paiement sécurisé avec Moov Money',
+            description: 'Paiement sécurisé',
             color: Colors.blue,
             isAvailable: true,
           ),
-          
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+
+          const SizedBox(height: 10), // Réduit
+
           // Paiement à la livraison
           _buildPaymentMethodCard(
+            id: 'cash_on_delivery',
             icon: Icons.money,
             title: 'Paiement à la livraison',
-            description: 'Payez en espèces lors de la livraison',
+            description: 'Payez en espèces',
             color: AppColors.success,
             isAvailable: true,
           ),
-          
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+
+          const SizedBox(height: 10), // Réduit
+
           // Carte bancaire
           _buildPaymentMethodCard(
+            id: 'card',
             icon: Icons.credit_card,
             title: 'Carte bancaire',
-            description: 'Paiement sécurisé par carte bancaire',
+            description: 'Bientôt disponible',
             color: AppColors.primary,
             isAvailable: false,
             comingSoon: true,
@@ -138,6 +148,7 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   }
 
   Widget _buildPaymentMethodCard({
+    required String id,
     required IconData icon,
     required String title,
     required String description,
@@ -145,82 +156,125 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     required bool isAvailable,
     bool comingSoon = false,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.paddingMedium),
+    final isSelected = _selectedPaymentMethod == id;
+    
+    return InkWell(
+      onTap: isAvailable ? () {
+        setState(() {
+          _selectedPaymentMethod = id;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$title sélectionné'),
+            duration: const Duration(seconds: 1),
+            backgroundColor: color,
+          ),
+        );
+      } : null,
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        padding: const EdgeInsets.all(12), // Réduit
       decoration: BoxDecoration(
-        color: isAvailable ? color.withOpacity(0.1) : AppColors.textLight.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+          color: isSelected 
+              ? color.withOpacity(0.15)
+              : isAvailable 
+                  ? color.withOpacity(0.08) 
+                  : AppColors.textLight.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isAvailable ? color.withOpacity(0.3) : AppColors.textLight.withOpacity(0.3),
+            color: isSelected 
+                ? color 
+                : isAvailable 
+                    ? color.withOpacity(0.2) 
+                    : AppColors.textLight.withOpacity(0.2),
+            width: isSelected ? 2 : 1,
         ),
       ),
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+              width: 44,
+              height: 44,
             decoration: BoxDecoration(
-              color: isAvailable ? color.withOpacity(0.2) : AppColors.textLight.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                color: isAvailable ? color.withOpacity(0.15) : AppColors.textLight.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               icon,
               color: isAvailable ? color : AppColors.textLight,
-              size: 24,
+                size: 22,
+              ),
             ),
-          ),
-          const SizedBox(width: AppSizes.paddingMedium),
+            const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
                   children: [
-                    Text(
+                      Flexible(
+                        child: Text(
                       title,
-                      style: AppTextStyles.bodyLarge.copyWith(
+                          style: AppTextStyles.bodyMedium.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isAvailable ? AppColors.textDark : AppColors.textLight,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (comingSoon) ...[
-                      const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
+                            horizontal: 6,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.warning,
-                          borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           'Bientôt',
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.bold,
-                          ),
+                              fontSize: 10,
+                            ),
                         ),
                       ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                 Text(
                   description,
-                  style: AppTextStyles.bodyMedium.copyWith(
+                    style: AppTextStyles.bodySmall.copyWith(
                     color: isAvailable ? AppColors.textMedium : AppColors.textLight.withOpacity(0.7),
                   ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
+            const SizedBox(width: 8),
           Icon(
-            isAvailable ? Icons.check_circle : Icons.lock,
-            color: isAvailable ? AppColors.success : AppColors.textLight,
-            size: 20,
-          ),
-        ],
+              isSelected 
+                  ? Icons.radio_button_checked 
+                  : isAvailable 
+                      ? Icons.radio_button_unchecked 
+                      : Icons.lock,
+              color: isSelected 
+                  ? color 
+                  : isAvailable 
+                      ? color.withOpacity(0.5) 
+                      : AppColors.textLight,
+              size: 22,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -228,14 +282,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget _buildPaymentHistorySection() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSizes.paddingLarge),
+      padding: const EdgeInsets.all(16), // Réduit
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
@@ -247,9 +301,10 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Historique des paiements',
+                'Historique',
                 style: AppTextStyles.h3.copyWith(
                   color: AppColors.primary,
+                  fontSize: 18, // Réduit
                 ),
               ),
               TextButton(
@@ -265,14 +320,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.paddingMedium),
-          
+          const SizedBox(height: 12), // Réduit
+
           Consumer<PaymentProvider>(
             builder: (context, paymentProvider, _) {
               if (paymentProvider.isLoading) {
                 return const Center(
                   child: Padding(
-                    padding: EdgeInsets.all(AppSizes.paddingLarge),
+                    padding: EdgeInsets.all(16),
                     child: CircularProgressIndicator(),
                   ),
                 );
@@ -280,25 +335,25 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
 
               if (paymentProvider.paymentHistory.isEmpty) {
                 return Container(
-                  padding: const EdgeInsets.all(AppSizes.paddingLarge),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
                       Icon(
                         Icons.payment_outlined,
-                        size: 48,
+                        size: 40,
                         color: AppColors.textLight,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       Text(
                         'Aucun paiement récent',
-                        style: AppTextStyles.bodyLarge.copyWith(
+                        style: AppTextStyles.bodyMedium.copyWith(
                           color: AppColors.textLight,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       Text(
                         'Vos paiements apparaîtront ici',
-                        style: AppTextStyles.bodyMedium.copyWith(
+                        style: AppTextStyles.bodySmall.copyWith(
                           color: AppColors.textLight,
                         ),
                       ),
@@ -309,57 +364,64 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
 
               // Afficher les 3 derniers paiements
               final recentPayments = paymentProvider.paymentHistory.take(3).toList();
-              
+
               return Column(
                 children: recentPayments.map((transaction) {
                   return Container(
-                    margin: const EdgeInsets.only(bottom: AppSizes.paddingMedium),
-                    padding: const EdgeInsets.all(AppSizes.paddingMedium),
+                    margin: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppColors.background,
-                      borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
                             color: _getStatusColor(transaction.status).withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: Icon(
                             _getPaymentMethodIcon(transaction.paymentMethodId),
                             color: _getStatusColor(transaction.status),
-                            size: 20,
+                            size: 18,
                           ),
                         ),
-                        const SizedBox(width: AppSizes.paddingMedium),
+                        const SizedBox(width: 10),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 _getPaymentMethodName(transaction.paymentMethodId),
-                                style: AppTextStyles.bodyLarge.copyWith(
+                                style: AppTextStyles.bodyMedium.copyWith(
                                   fontWeight: FontWeight.bold,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                               Text(
                                 Helpers.formatDateTime(transaction.createdAt),
-                                style: AppTextStyles.bodyMedium.copyWith(
+                                style: AppTextStyles.bodySmall.copyWith(
                                   color: AppColors.textMedium,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               Helpers.formatPrice(transaction.amount),
-                              style: AppTextStyles.bodyLarge.copyWith(
+                              style: AppTextStyles.bodyMedium.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.primary,
                               ),
@@ -371,13 +433,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: _getStatusColor(transaction.status).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 transaction.statusText,
                                 style: AppTextStyles.caption.copyWith(
                                   color: _getStatusColor(transaction.status),
                                   fontWeight: FontWeight.bold,
+                                  fontSize: 10,
                                 ),
                               ),
                             ),
@@ -398,44 +461,50 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
   Widget _buildHelpSection() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSizes.paddingLarge),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.info.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: AppColors.info.withOpacity(0.3),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Row(
             children: [
               Icon(
                 Icons.help_outline,
                 color: AppColors.info,
-                size: 24,
+                size: 22,
               ),
               const SizedBox(width: 8),
               Text(
                 'Besoin d\'aide ?',
                 style: AppTextStyles.h4.copyWith(
                   color: AppColors.info,
+                  fontSize: 16,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.paddingMedium),
+          const SizedBox(height: 10),
           Text(
-            'Si vous rencontrez des problèmes avec vos paiements, contactez notre support client.',
-            style: AppTextStyles.bodyMedium.copyWith(
+            'Si vous rencontrez des problèmes avec vos paiements, contactez notre support.',
+            style: AppTextStyles.bodySmall.copyWith(
               color: AppColors.info,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: AppSizes.paddingMedium),
-          ElevatedButton.icon(
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 40,
+            child: ElevatedButton.icon(
             onPressed: () {
-              // TODO: Implémenter le support client
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Support client bientôt disponible'),
@@ -443,11 +512,13 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
                 ),
               );
             },
-            icon: const Icon(Icons.support_agent),
-            label: const Text('Contacter le support'),
+              icon: const Icon(Icons.support_agent, size: 18),
+              label: const Text('Contacter le support', style: TextStyle(fontSize: 14)),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.info,
               foregroundColor: AppColors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
             ),
           ),
         ],

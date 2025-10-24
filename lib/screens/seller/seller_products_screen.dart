@@ -440,43 +440,43 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
           // Informations du produit
           Flexible(
             child: Padding(
-              padding: const EdgeInsets.all(AppSizes.paddingSmall), // Réduit de paddingMedium à paddingSmall
+              padding: const EdgeInsets.all(8), // Padding fixe réduit
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     product.name,
-                    style: AppTextStyles.bodyMedium.copyWith( // Changé de bodyLarge à bodyMedium
+                    style: AppTextStyles.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
                       color: AppColors.textDark,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: AppSizes.space1), // Réduit de space2 à space1
+                  const SizedBox(height: 4), // Réduit encore plus
                   Text(
                     '${product.price.toStringAsFixed(0)} FCFA',
-                    style: AppTextStyles.bodySmall.copyWith( // Changé de bodyMedium à bodySmall
+                    style: AppTextStyles.bodySmall.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: AppSizes.space1), // Réduit de space2 à space1
+                  const SizedBox(height: 4), // Réduit encore plus
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), // Réduit le padding
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           color: product.stock > 0 ? AppColors.success.withOpacity(0.1) : AppColors.error.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8), // Réduit de 12 à 8
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           product.stock > 0 ? 'En stock' : 'Rupture',
                           style: AppTextStyles.caption.copyWith(
                             color: product.stock > 0 ? AppColors.success : AppColors.error,
                             fontWeight: FontWeight.w500,
-                            fontSize: 10, // Ajout de fontSize pour réduire la taille
+                            fontSize: 10,
                           ),
                         ),
                       ),
@@ -485,16 +485,17 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                         'Stock: ${product.stock}',
                         style: AppTextStyles.caption.copyWith(
                           color: AppColors.textLight,
-                          fontSize: 10, // Ajout de fontSize pour réduire la taille
+                          fontSize: 10,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSizes.space2), // Réduit de space3 à space2
+                  const SizedBox(height: 6), // Réduit encore plus
                   
                   // Bouton d'action
                   SizedBox(
                     width: double.infinity,
+                    height: 28, // Hauteur fixe réduite
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         final result = await Navigator.push(
@@ -508,13 +509,14 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                           await sellerProvider.loadProducts(refresh: true);
                         }
                       },
-                      icon: const Icon(Icons.edit_outlined, size: 14), // Réduit de 16 à 14
-                      label: const Text('Modifier', style: TextStyle(fontSize: 12)), // Ajout de fontSize
+                      icon: const Icon(Icons.edit_outlined, size: 14),
+                      label: const Text('Modifier', style: TextStyle(fontSize: 11)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
                         side: const BorderSide(color: AppColors.primary),
-                        padding: const EdgeInsets.symmetric(vertical: 6), // Réduit de 8 à 6
-                        minimumSize: const Size(0, 32), // Hauteur fixe réduite
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     ),
                   ),
