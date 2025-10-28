@@ -14,6 +14,9 @@ import '../../widgets/share_button.dart';
 import '../../config/api_config.dart';
 import '../../services/recent_products_service.dart';
 import '../reviews/reviews_screen.dart';
+import '../cart/cart_screen.dart';
+import 'image_gallery_screen.dart';
+import 'products_list_screen.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final ProductModel product;
@@ -180,7 +183,16 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                   tag: 'product_${widget.product.id}',
                   child: GestureDetector(
                     onTap: () {
-                      // TODO: Ouvrir galerie plein écran
+                      // Ouvrir la galerie plein écran avec zoom
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ImageGalleryScreen(
+                            images: images.map((img) => '${ApiConfig.imageBaseUrl}/$img').toList(),
+                            initialIndex: index,
+                          ),
+                        ),
+                      );
                     },
                     child: Container(
                       color: AppColors.white,
@@ -681,7 +693,19 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               ),
               TextButton(
                 onPressed: () {
-                  // TODO: Voir tous les produits de la catégorie
+                  // Naviguer vers tous les produits de la même catégorie
+                  if (widget.product.category != null) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProductsListScreen(
+                          title: widget.product.category!.name,
+                          category: widget.product.categoryId.toString(),
+                          icon: Icons.category,
+                        ),
+                      ),
+                    );
+                  }
                 },
                 child: const Text('Voir tout'),
               ),
@@ -828,7 +852,15 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                                       label: 'Voir',
                                       textColor: Colors.white,
                                       onPressed: () {
-                                        Navigator.pop(context);
+                                        // Fermer le SnackBar
+                                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                        // Naviguer directement vers le panier
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => const CartScreen(),
+                                          ),
+                                        );
                                       },
                                     )
                                   : null,

@@ -41,6 +41,7 @@ class ProductService {
       }
       if (search != null && search.isNotEmpty) {
         queryParams['search'] = search;
+        print('🔍 [PRODUCT_SERVICE] Recherche: "$search"');
       }
       if (sortBy != null) {
         queryParams['sort_by'] = sortBy;
@@ -50,8 +51,21 @@ class ProductService {
           .map((e) => '${e.key}=${e.value}')
           .join('&');
 
-      return await _apiService.get('${ApiConfig.baseUrl}/products?$queryString');
+      final url = '${ApiConfig.baseUrl}/products?$queryString';
+      print('📡 [PRODUCT_SERVICE] URL: $url');
+      
+      final result = await _apiService.get(url);
+      
+      if (result['success'] == true) {
+        final productCount = result['products'] != null ? (result['products'] as List).length : 0;
+        print('✅ [PRODUCT_SERVICE] Résultats: $productCount produits');
+      } else {
+        print('❌ [PRODUCT_SERVICE] Erreur: ${result['message']}');
+      }
+      
+      return result;
     } catch (e) {
+      print('💥 [PRODUCT_SERVICE] Exception: $e');
       return {'success': false, 'message': e.toString()};
     }
   }

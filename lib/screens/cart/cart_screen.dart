@@ -9,6 +9,7 @@ import '../../widgets/recent_products_section.dart';
 import '../../services/recent_products_service.dart';
 import '../../models/product_model.dart';
 import '../products/product_details_screen.dart';
+import '../products/recent_products_screen.dart';
 import '../checkout/checkout_screen.dart';
 import '../auth/login_screen.dart';
 
@@ -200,7 +201,13 @@ class _CartScreenState extends State<CartScreen> {
                 RecentProductsSection(
                   products: _recentProducts,
                   onViewAll: () {
-                    Navigator.pop(context);
+                    // Naviguer vers l'écran des produits récemment vus
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const RecentProductsScreen(),
+                      ),
+                    );
                   },
                 ),
             ],

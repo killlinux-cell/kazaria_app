@@ -118,14 +118,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with TickerProviderStat
     switch (status) {
       case 'pending':
         return AppColors.warning;
-      case 'paid':
-        return AppColors.success;
+      case 'processing':
+        return AppColors.info;
       case 'shipped':
         return AppColors.info;
       case 'delivered':
         return AppColors.success;
       case 'cancelled':
         return AppColors.error;
+      case 'paid':
+        return AppColors.success;
       default:
         return AppColors.grey400;
     }
@@ -135,14 +137,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with TickerProviderStat
     switch (status) {
       case 'pending':
         return 'En attente';
-      case 'paid':
-        return 'Payée';
+      case 'processing':
+        return 'En préparation';
       case 'shipped':
         return 'Expédiée';
       case 'delivered':
         return 'Livrée';
       case 'cancelled':
         return 'Annulée';
+      case 'paid':
+        return 'Payée';
       default:
         return 'Inconnu';
     }
@@ -152,14 +156,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with TickerProviderStat
     switch (status) {
       case 'pending':
         return Icons.access_time;
-      case 'paid':
-        return Icons.check_circle;
+      case 'processing':
+        return Icons.inventory_2_outlined;
       case 'shipped':
         return Icons.local_shipping;
       case 'delivered':
         return Icons.done_all;
       case 'cancelled':
         return Icons.cancel;
+      case 'paid':
+        return Icons.check_circle;
       default:
         return Icons.help;
     }
@@ -183,6 +189,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with TickerProviderStat
             floating: false,
             pinned: true,
             backgroundColor: AppColors.primary,
+            iconTheme: const IconThemeData(color: Colors.white),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -378,7 +385,8 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> with TickerProviderStat
   }
 
   Widget _buildOrderCard(OrderModel order) {
-    final status = order.paymentStatus ?? order.status;
+    // ✅ Toujours afficher le statut de la COMMANDE, pas le statut du paiement
+    final status = order.status;
     final statusColor = _getStatusColor(status);
     
     return Container(

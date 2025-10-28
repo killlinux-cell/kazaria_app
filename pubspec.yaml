@@ -49,6 +49,7 @@ dependencies:
   # Images
   cached_network_image: ^3.3.1
   image_picker: ^1.0.7
+  file_picker: ^8.1.6
 
   # UI Components
   flutter_svg: ^2.0.10

@@ -108,10 +108,40 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
       );
 
       if (response['success']) {
-        final List<dynamic> productsData = response['products'] ?? [];
-        final List<ProductModel> newProducts = productsData
-            .map((product) => ProductModel.fromJson(product))
-            .toList();
+        print('📊 [STORE_DETAILS] Type response[products]: ${response['products'].runtimeType}');
+        
+        final productsRaw = response['products'];
+        
+        // Vérifier que productsRaw est bien une liste
+        if (productsRaw is! List) {
+          print('❌ [STORE_DETAILS] products n\'est pas une List: ${productsRaw.runtimeType}');
+          _error = 'Format de données invalide (products n\'est pas une liste)';
+          setState(() {
+            _isLoading = false;
+          });
+          return;
+        }
+        
+        final List<dynamic> productsData = productsRaw;
+        print('📊 [STORE_DETAILS] Nombre de produits: ${productsData.length}');
+        
+        final List<ProductModel> newProducts = [];
+        
+        for (var i = 0; i < productsData.length; i++) {
+          try {
+            final productData = productsData[i];
+            print('📊 [STORE_DETAILS] Produit $i type: ${productData.runtimeType}');
+            
+            if (productData is! Map<String, dynamic>) {
+              print('❌ [STORE_DETAILS] Produit $i n\'est pas une Map: ${productData.runtimeType}');
+              continue;
+            }
+            
+            newProducts.add(ProductModel.fromJson(productData));
+          } catch (e) {
+            print('❌ [STORE_DETAILS] Erreur parsing produit $i: $e');
+          }
+        }
 
         if (refresh) {
           _products.clear();
@@ -145,6 +175,23 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
     }
   }
 
+  Future<void> _refresh() async {
+    print('🔄 [STORE_DETAILS] Rafraîchissement manuel');
+    await Future.wait([
+      _loadStoreDetails(),
+      _loadProducts(refresh: true),
+    ]);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('✅ Produits mis à jour'),
+          duration: Duration(seconds: 1),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = _store ?? widget.store;
@@ -164,6 +211,12 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
             expandedHeight: 220,
             pinned: true,
             actions: [
+              // Bouton rafraîchir
+              IconButton(
+                icon: const Icon(Icons.refresh),
+                tooltip: 'Actualiser',
+                onPressed: _refresh,
+              ),
               ShareButton(
                 type: 'store',
                 id: store.id,
@@ -444,49 +497,51 @@ class _StoreDetailsScreenState extends State<StoreDetailsScreen> {
 
   Widget _buildErrorState() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSizes.paddingLarge),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(AppSizes.paddingLarge),
-              decoration: BoxDecoration(
-                color: AppColors.errorLight,
-                shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSizes.paddingLarge),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.errorLight,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.error_outline,
+                  color: AppColors.error,
+                  size: 48,
+                ),
               ),
-              child: const Icon(
-                Icons.error_outline,
-                color: AppColors.error,
-                size: 64,
+              const SizedBox(height: 16),
+              Text(
+                'Erreur de chargement',
+                style: AppTextStyles.h3.copyWith(
+                  color: AppColors.textDark,
+                ),
               ),
-            ),
-            const SizedBox(height: AppSizes.space4),
-            Text(
-              'Erreur de chargement',
-              style: AppTextStyles.h3.copyWith(
-                color: AppColors.textDark,
+              const SizedBox(height: AppSizes.space2),
+              Text(
+                _error ?? 'Une erreur est survenue',
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textMuted,
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: AppSizes.space2),
-            Text(
-              _error ?? 'Une erreur est survenue',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textMuted,
+              const SizedBox(height: AppSizes.space4),
+              ElevatedButton(
+                onPressed: () => _loadProducts(refresh: true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
+                ),
+                child: const Text('Réessayer'),
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSizes.space4),
-            ElevatedButton(
-              onPressed: () => _loadProducts(refresh: true),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-              ),
-              child: const Text('Réessayer'),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -80,7 +80,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final orders = await authProvider.getUserOrders();
-      
+
       setState(() {
         _orders = orders;
         _isLoading = false;
@@ -188,7 +188,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
                 ),
                 child: SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    padding: const EdgeInsets.fromLTRB(50, 8, 20, 8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -338,7 +338,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _selectedStatus == null 
+                      _selectedStatus == null
                         ? 'Vous n\'avez pas encore passé de commande'
                         : 'Aucune commande trouvée pour ce statut',
                       style: AppTextStyles.bodyMedium.copyWith(
@@ -371,7 +371,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
   Widget _buildOrderCard(OrderModel order) {
     final status = order.paymentStatus ?? order.status;
     final statusColor = _getStatusColor(status);
-    
+
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       decoration: BoxDecoration(
@@ -396,7 +396,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
                 builder: (context) => OrderDetailsScreen(order: order),
               ),
             );
-            
+
             // Recharger si demandé
             if (shouldRefresh == true) {
               _loadOrders();
@@ -519,7 +519,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> with TickerProv
                             builder: (context) => OrderDetailsScreen(order: order),
                           ),
                         );
-                        
+
                         // Recharger si demandé
                         if (shouldRefresh == true) {
                           _loadOrders();

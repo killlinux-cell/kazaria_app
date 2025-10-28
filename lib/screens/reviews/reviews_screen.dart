@@ -40,20 +40,27 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
 
       if (mounted) {
         if (result['success'] == true) {
-          final stats = result['stats'] ?? {};
+          // L'API retourne les données dans result['data']
+          final data = result['data'] ?? {};
+          final stats = data['stats'] ?? {};
+          final reviewsData = data['reviews'] ?? [];
+          
+          print('📊 [REVIEWS] Nombre d avis: ${reviewsData.length}');
           
           setState(() {
-            _reviews = List<ReviewModel>.from(result['reviews'] ?? []);
+            _reviews = (reviewsData as List)
+                .map((r) => ReviewModel.fromJson(r as Map<String, dynamic>))
+                .toList();
             _averageRating = (stats['average_rating'] ?? 0.0).toDouble();
             
             // Distribution des notes
             final distribution = stats['rating_distribution'] ?? {};
             _ratingDistribution = {
-              5: distribution[5] ?? 0,
-              4: distribution[4] ?? 0,
-              3: distribution[3] ?? 0,
-              2: distribution[2] ?? 0,
-              1: distribution[1] ?? 0,
+              5: distribution['5'] ?? distribution[5] ?? 0,
+              4: distribution['4'] ?? distribution[4] ?? 0,
+              3: distribution['3'] ?? distribution[3] ?? 0,
+              2: distribution['2'] ?? distribution[2] ?? 0,
+              1: distribution['1'] ?? distribution[1] ?? 0,
             };
             
             _isLoading = false;
@@ -368,107 +375,127 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     final titleController = TextEditingController();
     final commentController = TextEditingController();
 
-    await showDialog(
+    final dialogResult = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ajouter un avis'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Votre note'),
-              const SizedBox(height: 8),
-              RatingBar.builder(
-                initialRating: rating,
-                minRating: 1,
-                direction: Axis.horizontal,
-                allowHalfRating: false,
-                itemCount: 5,
-                itemBuilder: (context, _) => const Icon(
-                  Icons.star,
-                  color: AppColors.warning,
-                ),
-                onRatingUpdate: (value) {
-                  rating = value;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Titre (optionnel)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: commentController,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Votre avis',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (commentController.text.trim().isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Veuillez écrire un commentaire'),
-                    backgroundColor: AppColors.error,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (statefulContext, setDialogState) => AlertDialog(
+          title: const Text('Ajouter un avis'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Votre note'),
+                const SizedBox(height: 8),
+                RatingBar.builder(
+                  initialRating: rating,
+                  minRating: 1,
+                  direction: Axis.horizontal,
+                  allowHalfRating: false,
+                  itemCount: 5,
+                  itemBuilder: (context, _) => const Icon(
+                    Icons.star,
+                    color: AppColors.warning,
                   ),
-                );
-                return;
-              }
-
-              Navigator.pop(context);
-
-              // Soumettre l'avis
-              final result = await _reviewService.submitReview(
-                productId: widget.productId,
-                rating: rating.toInt(),
-                comment: commentController.text.trim(),
-                title: titleController.text.trim().isEmpty 
-                    ? null 
-                    : titleController.text.trim(),
-              );
-
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(result['message'] ?? 
-                        (result['success'] == true 
-                            ? 'Avis soumis avec succès' 
-                            : 'Erreur lors de la soumission')),
-                    backgroundColor: result['success'] == true 
-                        ? AppColors.success 
-                        : AppColors.error,
+                  onRatingUpdate: (value) {
+                    setDialogState(() {
+                      rating = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: titleController,
+                  decoration: const InputDecoration(
+                    labelText: 'Titre (optionnel)',
+                    border: OutlineInputBorder(),
                   ),
-                );
-
-                if (result['success'] == true) {
-                  // Recharger les avis
-                  _loadReviews();
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: commentController,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'Votre avis',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                final comment = commentController.text.trim();
+                
+                if (comment.isEmpty) {
+                  ScaffoldMessenger.of(statefulContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('Veuillez écrire un commentaire'),
+                      backgroundColor: AppColors.error,
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                  return;
                 }
-              }
-            },
-            child: const Text('Publier'),
-          ),
-        ],
+
+                // Retourner les données au parent
+                Navigator.pop(dialogContext, {
+                  'rating': rating.toInt(),
+                  'title': titleController.text.trim(),
+                  'comment': comment,
+                });
+              },
+              child: const Text('Publier'),
+            ),
+          ],
+        ),
       ),
     );
 
+    // Nettoyer les controllers après fermeture du dialog
     titleController.dispose();
     commentController.dispose();
+
+    // Si le dialog a retourné des données, soumettre l'avis
+    if (dialogResult != null && mounted) {
+      print('🔄 [REVIEWS] Soumission d\'un avis pour le produit ${widget.productId}');
+      
+      final submitResult = await _reviewService.submitReview(
+        productId: widget.productId,
+        rating: dialogResult['rating'] as int,
+        comment: dialogResult['comment'] as String,
+        title: (dialogResult['title'] as String).isEmpty 
+            ? null 
+            : dialogResult['title'] as String,
+      );
+
+      print('📥 [REVIEWS] Réponse soumission: ${submitResult['success']}');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(submitResult['message'] ?? 
+                (submitResult['success'] == true 
+                    ? 'Avis soumis avec succès' 
+                    : 'Erreur lors de la soumission')),
+            backgroundColor: submitResult['success'] == true 
+                ? AppColors.success 
+                : AppColors.error,
+          ),
+        );
+
+        // Recharger les avis si succès
+        if (submitResult['success'] == true) {
+          await _loadReviews();
+        }
+      }
+    }
   }
 
   /// Voter sur un avis

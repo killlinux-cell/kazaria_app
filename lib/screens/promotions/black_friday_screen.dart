@@ -179,6 +179,8 @@ class _BlackFridayScreenState extends State<BlackFridayScreen> with SingleTicker
       expandedHeight: 250,
       pinned: true,
       backgroundColor: Colors.black,
+      foregroundColor: AppColors.warning, // ✅ Flèche retour jaune/dorée
+      iconTheme: IconThemeData(color: AppColors.warning), // ✅ Tous les icônes jaunes
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,

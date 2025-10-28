@@ -317,6 +317,48 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
   }
 
   Widget _buildOrderTimeline() {
+    // ✅ Si la commande est annulée, afficher un tracking différent
+    if (_order!.status == 'cancelled') {
+      return Container(
+        margin: const EdgeInsets.symmetric(horizontal: AppSizes.paddingMedium),
+        padding: const EdgeInsets.all(AppSizes.paddingLarge),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+          boxShadow: AppShadows.shadowMD,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Suivi de commande',
+              style: AppTextStyles.headlineSmall.copyWith(
+                color: AppColors.textDark,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: AppSizes.space4),
+            _buildTimelineItem(
+              'Commande enregistrée',
+              'Votre commande a été enregistrée',
+              true,
+              isFirst: true,
+              date: _order!.createdAt,
+            ),
+            _buildTimelineItem(
+              'Annulée',
+              'Cette commande a été annulée par le vendeur',
+              true,
+              isLast: true,
+              isCancelled: true,
+              date: _order!.updatedAt,
+            ),
+          ],
+        ),
+      );
+    }
+    
+    // ✅ Tracking normal pour les commandes non annulées
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: AppSizes.paddingMedium),
       padding: const EdgeInsets.all(AppSizes.paddingLarge),
@@ -339,14 +381,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
           _buildTimelineItem(
             'En attente',
             'Votre commande a été enregistrée et est en attente de traitement',
-            true,
+            _order!.status == 'pending',
             isFirst: true,
             date: _order!.createdAt,
           ),
           _buildTimelineItem(
             'En préparation',
             'Votre commande est en cours de préparation par le vendeur',
-            _order!.status == 'processing' || _order!.status == 'delivered',
+            _order!.status == 'processing' || _order!.status == 'shipped' || _order!.status == 'delivered',
           ),
           _buildTimelineItem(
             'Livrée & Payée',
@@ -366,8 +408,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
     bool isCompleted, {
     bool isFirst = false,
     bool isLast = false,
+    bool isCancelled = false, // ✅ Paramètre pour identifier les commandes annulées
     DateTime? date,
   }) {
+    // ✅ Couleur rouge pour les commandes annulées
+    final statusColor = isCancelled ? AppColors.error : (isCompleted ? AppColors.success : AppColors.grey300);
+    
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,22 +425,22 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
                 Container(
                   width: 2,
                   height: 20,
-                  color: isCompleted ? AppColors.success : AppColors.grey300,
+                  color: statusColor,
                 ),
               Container(
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: isCompleted ? AppColors.success : AppColors.grey300,
+                  color: statusColor,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: isCompleted ? AppColors.success : AppColors.grey300,
+                    color: statusColor,
                     width: 2,
                   ),
                 ),
                 child: isCompleted
-                    ? const Icon(
-                        Icons.check,
+                    ? Icon(
+                        isCancelled ? Icons.close : Icons.check, // ✅ Icône X pour annulée
                         color: AppColors.white,
                         size: 16,
                       )
@@ -404,7 +450,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
                 Expanded(
                   child: Container(
                     width: 2,
-                    color: isCompleted ? AppColors.success : AppColors.grey300,
+                    color: statusColor,
                   ),
                 ),
             ],
@@ -615,12 +661,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with SingleTick
           ClipRRect(
             borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
             child: CachedNetworkImage(
-              imageUrl: item.productImage != null 
-                  ? '${ApiConfig.baseUrl}/storage/${item.productImage}' 
-                  : '',
+              imageUrl: item.productImage ?? '', // ✅ product_image contient déjà l'URL complète
               width: 60,
               height: 60,
-              fit: BoxFit.cover,
+              fit: BoxFit.contain, // ✅ Contain au lieu de cover
+              memCacheWidth: 120,
+              memCacheHeight: 120,
               placeholder: (context, url) => Container(
                 width: 60,
                 height: 60,

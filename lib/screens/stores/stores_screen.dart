@@ -22,7 +22,7 @@ class _StoresScreenState extends State<StoresScreen> with SingleTickerProviderSt
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    
+
     // Charger les données initiales
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final storeProvider = Provider.of<StoreProvider>(context, listen: false);
@@ -41,13 +41,14 @@ class _StoresScreenState extends State<StoresScreen> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Boutiques'),
+        title: const Text('Boutiques', style: TextStyle(color: Colors.white,),),
         elevation: 0,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
+            color: Colors.white,
             onPressed: () {
               Navigator.push(
                 context,
@@ -484,9 +485,9 @@ class _StoresScreenState extends State<StoresScreen> with SingleTickerProviderSt
 
   Widget _buildStoreLogo(store) {
     // Construction de l'URL du logo avec fallback
-    final String logoUrl = store.logoUrl?.isNotEmpty == true 
-        ? store.logoUrl! 
-        : (store.logo?.isNotEmpty == true 
+    final String logoUrl = store.logoUrl?.isNotEmpty == true
+        ? store.logoUrl!
+        : (store.logo?.isNotEmpty == true
             ? '${ApiConfig.imageBaseUrl}/storage/${store.logo}'
             : '${ApiConfig.imageBaseUrl}/images/LOGO.jpg');
 

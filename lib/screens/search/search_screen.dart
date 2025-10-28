@@ -26,7 +26,13 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _loadCategories();
+    // Listener pour mettre à jour l'UI quand le texte change
+    _searchController.addListener(() {
+      setState(() {});
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadCategories();
+    });
   }
 
   @override
@@ -46,9 +52,14 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _search() async {
-    if (_searchQuery.trim().isEmpty && _selectedCategoryId == null) {
+    final query = _searchQuery.trim();
+    
+    if (query.isEmpty && _selectedCategoryId == null) {
+      print('⚠️ [SEARCH] Recherche vide annulée');
       return;
     }
+
+    print('🔍 [SEARCH] Démarrage recherche: "$query" (catégorie: $_selectedCategoryId, tri: $_sortBy)');
 
     setState(() {
       _isLoading = true;
@@ -57,7 +68,7 @@ class _SearchScreenState extends State<SearchScreen> {
     try {
       final productProvider = Provider.of<ProductProvider>(context, listen: false);
       await productProvider.loadProducts(
-        search: _searchQuery.trim().isEmpty ? null : _searchQuery,
+        search: query.isEmpty ? null : query,
         categoryId: _selectedCategoryId,
         sortBy: _sortBy,
       );
@@ -67,8 +78,15 @@ class _SearchScreenState extends State<SearchScreen> {
           _products = productProvider.allProducts;
           _isLoading = false;
         });
+        
+        print('✅ [SEARCH] Recherche terminée: ${_products.length} produits trouvés');
+        
+        if (_products.isEmpty) {
+          print('⚠️ [SEARCH] Aucun résultat pour "$query"');
+        }
       }
     } catch (e) {
+      print('💥 [SEARCH] Exception: $e');
       if (mounted) {
         setState(() {
           _isLoading = false;

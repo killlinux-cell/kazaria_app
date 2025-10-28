@@ -120,6 +120,7 @@ class _ModernBannerCarouselState extends State<ModernBannerCarousel>
             // Carousel principal
             PageView.builder(
               controller: _pageController,
+              physics: const PageScrollPhysics(),
               onPageChanged: (index) {
                 setState(() {
                   _currentPage = index;
@@ -154,59 +155,60 @@ class _ModernBannerCarouselState extends State<ModernBannerCarousel>
       opacity: _fadeAnimation,
       child: SlideTransition(
         position: _slideAnimation,
-        child: GestureDetector(
-          onTap: banner.onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: banner.gradient,
-            ),
-            child: Stack(
-              children: [
-                // Image de fond
-                if (banner.imageUrl != null)
-                  Positioned.fill(
-                    child: CachedNetworkImage(
-                      imageUrl: banner.imageUrl!,
-                      fit: BoxFit.cover,
-                      placeholder: (context, url) => Container(
-                        decoration: const BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        decoration: const BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                        ),
-                      ),
-                    ),
-                  ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: banner.gradient,
+          ),
+          child: Stack(
+            children: [
+              // Image de fond (cliquable si pas de bouton)
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: banner.buttonText == null ? banner.onTap : null,
+                  child: banner.imageUrl != null
+                      ? CachedNetworkImage(
+                          imageUrl: banner.imageUrl!,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Container(
+                            decoration: const BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            decoration: const BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                            ),
+                          ),
+                        )
+                      : Container(),
+                ),
+              ),
 
-                // Overlay gradient
-                Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.black.withOpacity(0.1),
-                        Colors.black.withOpacity(0.3),
-                      ],
-                    ),
+              // Overlay gradient
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.black.withOpacity(0.1),
+                      Colors.black.withOpacity(0.3),
+                    ],
                   ),
                 ),
+              ),
 
-                // Contenu
-                Positioned(
-                  left: AppSizes.space6,
-                  right: AppSizes.space6,
-                  bottom: AppSizes.space8,
-                  child: _buildBannerContent(banner),
-                ),
+              // Contenu
+              Positioned(
+                left: AppSizes.space6,
+                right: AppSizes.space6,
+                bottom: AppSizes.space8,
+                child: _buildBannerContent(banner),
+              ),
 
-                // Éléments décoratifs
-                _buildDecorativeElements(),
-              ],
-            ),
+              // Éléments décoratifs
+              _buildDecorativeElements(),
+            ],
           ),
         ),
       ),
@@ -283,39 +285,52 @@ class _ModernBannerCarouselState extends State<ModernBannerCarousel>
         // Bouton
         if (banner.buttonText != null) ...[
           const SizedBox(height: AppSizes.space4),
-          Container(
-            decoration: BoxDecoration(
-              gradient: AppColors.secondaryGradient,
-              borderRadius: BorderRadius.circular(AppSizes.radiusXL),
-              boxShadow: AppShadows.shadowLG,
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: banner.onTap,
+          GestureDetector(
+            onTap: () {
+              // Empêcher la propagation au PageView
+              if (banner.onTap != null) {
+                banner.onTap!();
+              }
+            },
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: AppColors.secondaryGradient,
                 borderRadius: BorderRadius.circular(AppSizes.radiusXL),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.space6,
-                    vertical: AppSizes.space3,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        banner.buttonText!,
-                        style: AppTextStyles.labelLarge.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w600,
+                boxShadow: AppShadows.shadowLG,
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () {
+                    // Empêcher la propagation au PageView
+                    if (banner.onTap != null) {
+                      banner.onTap!();
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(AppSizes.radiusXL),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSizes.space6,
+                      vertical: AppSizes.space3,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          banner.buttonText!,
+                          style: AppTextStyles.labelLarge.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: AppSizes.space2),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.white,
-                        size: AppSizes.iconSM,
-                      ),
-                    ],
+                        const SizedBox(width: AppSizes.space2),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          color: AppColors.white,
+                          size: AppSizes.iconSM,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -361,78 +376,85 @@ class _ModernBannerCarouselState extends State<ModernBannerCarousel>
   }
 
   Widget _buildNavigationOverlay() {
-    return Row(
-      children: [
-        // Navigation gauche
-        Expanded(
-          child: GestureDetector(
-            onTap: () {
-              int prevPage = _currentPage > 0 
-                  ? _currentPage - 1 
-                  : widget.banners.length - 1;
-              _pageController.animateToPage(
-                prevPage,
-                duration: AppAnimations.normal,
-                curve: AppAnimations.easeInOut,
-              );
-            },
-            child: Container(
-              height: widget.height,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Colors.black.withOpacity(0.1),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chevron_left_rounded,
-                  color: AppColors.white,
-                  size: AppSizes.iconLG,
-                ),
-              ),
-            ),
-          ),
-        ),
-        
-        // Navigation droite
-        Expanded(
-          child: GestureDetector(
-            onTap: () {
-              int nextPage = (_currentPage + 1) % widget.banners.length;
-              _pageController.animateToPage(
-                nextPage,
-                duration: AppAnimations.normal,
-                curve: AppAnimations.easeInOut,
-              );
-            },
-            child: Container(
-              height: widget.height,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerRight,
-                  end: Alignment.centerLeft,
-                  colors: [
-                    Colors.black.withOpacity(0.1),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.white,
-                  size: AppSizes.iconLG,
+    return IgnorePointer(
+      ignoring: false,
+      child: Row(
+        children: [
+          // Navigation gauche
+          Expanded(
+            flex: 1,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                int prevPage = _currentPage > 0 
+                    ? _currentPage - 1 
+                    : widget.banners.length - 1;
+                _pageController.animateToPage(
+                  prevPage,
+                  duration: AppAnimations.normal,
+                  curve: AppAnimations.easeInOut,
+                );
+              },
+              child: Container(
+                height: widget.height,
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.only(left: AppSizes.space2),
+                child: Container(
+                  padding: const EdgeInsets.all(AppSizes.space1),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.chevron_left_rounded,
+                    color: AppColors.white,
+                    size: AppSizes.iconMD,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+          
+          // Zone centrale (n'intercepte pas les clics)
+          const Expanded(
+            flex: 2,
+            child: SizedBox(),
+          ),
+          
+          // Navigation droite
+          Expanded(
+            flex: 1,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                int nextPage = (_currentPage + 1) % widget.banners.length;
+                _pageController.animateToPage(
+                  nextPage,
+                  duration: AppAnimations.normal,
+                  curve: AppAnimations.easeInOut,
+                );
+              },
+              child: Container(
+                height: widget.height,
+                alignment: Alignment.centerRight,
+                padding: const EdgeInsets.only(right: AppSizes.space2),
+                child: Container(
+                  padding: const EdgeInsets.all(AppSizes.space1),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.white,
+                    size: AppSizes.iconMD,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -341,4 +341,85 @@ class SellerService {
       rethrow;
     }
   }
+
+  /// Créer une nouvelle boutique
+  Future<Map<String, dynamic>> createStore({
+    required String name,
+    required String description,
+    required int categoryId,
+    int? subcategoryId,
+    required String phone,
+    required String email,
+    String? address,
+    String? city,
+    File? logoFile,
+    File? bannerFile,
+    required File dfeDocument,
+    required File commerceRegister,
+    String? facebook,
+    String? instagram,
+    String? twitter,
+    String? website,
+  }) async {
+    try {
+      // Préparer les champs du formulaire
+      final fields = <String, String>{
+        'name': name,
+        'description': description,
+        'category_id': categoryId.toString(),
+        'phone': phone,
+        'email': email,
+      };
+
+      if (subcategoryId != null) {
+        fields['subcategory_id'] = subcategoryId.toString();
+      }
+      if (address != null && address.isNotEmpty) {
+        fields['address'] = address;
+      }
+      if (city != null && city.isNotEmpty) {
+        fields['city'] = city;
+      }
+      if (facebook != null && facebook.isNotEmpty) {
+        fields['facebook'] = facebook;
+      }
+      if (instagram != null && instagram.isNotEmpty) {
+        fields['instagram'] = instagram;
+      }
+      if (twitter != null && twitter.isNotEmpty) {
+        fields['twitter'] = twitter;
+      }
+      if (website != null && website.isNotEmpty) {
+        fields['website'] = website;
+      }
+
+      // Préparer les fichiers
+      final files = <String, String>{
+        'dfe_document': dfeDocument.path,
+        'commerce_register': commerceRegister.path,
+      };
+
+      if (logoFile != null) {
+        files['logo'] = logoFile.path;
+      }
+      if (bannerFile != null) {
+        files['banner'] = bannerFile.path;
+      }
+
+      print('🏪 [SELLER] Création boutique: $name');
+      
+      final response = await _apiService.postMultipart(
+        '${ApiConfig.baseUrl}/store/create',
+        fields,
+        files: files,
+        requiresAuth: true,
+      );
+
+      print('✅ [SELLER] Boutique créée: ${response['success']}');
+      return response;
+    } catch (e) {
+      print('❌ [SELLER] Erreur création boutique: $e');
+      rethrow;
+    }
+  }
 }

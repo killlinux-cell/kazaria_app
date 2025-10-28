@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../utils/constants.dart';
 import '../../widgets/custom_button.dart';
 import '../../widgets/custom_text_field.dart';
+import '../../services/address_service.dart';
 
 class AddAddressScreen extends StatefulWidget {
   final Map<String, dynamic>? address;
@@ -63,40 +64,71 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       _isLoading = true;
     });
 
-    // TODO: Implémenter l'API pour sauvegarder l'adresse
-    await Future.delayed(const Duration(seconds: 1));
+    try {
+      // Préparer les données de l'adresse
+      final addressData = {
+        'label': _labelController.text.trim(),
+        'name': _nameController.text.trim(),
+        'phone': _phoneController.text.trim(),
+        'address': _addressController.text.trim(),
+        'city': _cityController.text.trim(),
+        'postalCode': _postalCodeController.text.trim(),
+        'country': _countryController.text.trim(),
+        'isDefault': _isDefault,
+      };
 
-    setState(() {
-      _isLoading = false;
-    });
+      // Sauvegarder via AddressService
+      if (widget.address != null && widget.address!['id'] != null) {
+        // Modification d'une adresse existante
+        await AddressService.updateAddress(
+          widget.address!['id'] as int,
+          addressData,
+        );
+      } else {
+        // Ajout d'une nouvelle adresse
+        await AddressService.addAddress(addressData);
+      }
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    // Préparer les données de l'adresse
-    final addressData = {
-      'label': _labelController.text.trim(),
-      'name': _nameController.text.trim(),
-      'phone': _phoneController.text.trim(),
-      'address': _addressController.text.trim(),
-      'city': _cityController.text.trim(),
-      'postalCode': _postalCodeController.text.trim(),
-      'country': _countryController.text.trim(),
-      'isDefault': _isDefault,
-    };
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          widget.address != null 
-              ? 'Adresse modifiée avec succès'
-              : 'Adresse ajoutée avec succès',
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.check_circle, color: Colors.white),
+              const SizedBox(width: 12),
+              Text(
+                widget.address != null 
+                    ? 'Adresse modifiée avec succès'
+                    : 'Adresse ajoutée avec succès',
+              ),
+            ],
+          ),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
         ),
-        backgroundColor: AppColors.success,
-      ),
-    );
+      );
 
-    // Retourner les données de l'adresse
-    Navigator.pop(context, addressData);
+      // Retourner les données de l'adresse avec succès
+      Navigator.pop(context, true);
+      
+    } catch (e) {
+      if (!mounted) return;
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erreur: ${e.toString()}'),
+          backgroundColor: AppColors.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override

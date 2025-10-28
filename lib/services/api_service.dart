@@ -1,11 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'storage_service.dart';
 
 class ApiService {
   final StorageService _storageService = StorageService();
+  
+  // Timeout pour toutes les requêtes (30 secondes)
+  static const Duration _requestTimeout = Duration(seconds: 30);
 
   Future<String?> _getToken() async {
     return await _storageService.getToken();
@@ -25,9 +29,18 @@ class ApiService {
       final response = await http.get(
         Uri.parse(endpoint),
         headers: ApiConfig.headers(token: token),
+      ).timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('La requête a expiré. Vérifiez votre connexion internet.');
+        },
       );
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur de connexion: $e'};
     }
@@ -48,9 +61,18 @@ class ApiService {
         Uri.parse(endpoint),
         headers: ApiConfig.headers(token: token),
         body: jsonEncode(body),
+      ).timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('La requête a expiré. Vérifiez votre connexion internet.');
+        },
       );
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur de connexion: $e'};
     }
@@ -71,9 +93,18 @@ class ApiService {
         Uri.parse(endpoint),
         headers: ApiConfig.headers(token: token),
         body: jsonEncode(body),
+      ).timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('La requête a expiré. Vérifiez votre connexion internet.');
+        },
       );
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur de connexion: $e'};
     }
@@ -93,9 +124,18 @@ class ApiService {
       final response = await http.delete(
         Uri.parse(endpoint),
         headers: ApiConfig.headers(token: token),
+      ).timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('La requête a expiré. Vérifiez votre connexion internet.');
+        },
       );
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur de connexion: $e'};
     }
@@ -132,10 +172,19 @@ class ApiService {
         }
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await request.send().timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('La requête a expiré. Vérifiez votre connexion internet.');
+        },
+      );
       final response = await http.Response.fromStream(streamedResponse);
       
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur de connexion: $e'};
     }
@@ -200,10 +249,19 @@ class ApiService {
         request.fields.addAll(additionalFields);
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await request.send().timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('L\'upload a expiré. Vérifiez votre connexion internet.');
+        },
+      );
       final response = await http.Response.fromStream(streamedResponse);
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur d\'upload: $e'};
     }
@@ -249,10 +307,19 @@ class ApiService {
         request.fields.addAll(additionalFields);
       }
 
-      final streamedResponse = await request.send();
+      final streamedResponse = await request.send().timeout(
+        _requestTimeout,
+        onTimeout: () {
+          throw TimeoutException('L\'upload a expiré. Vérifiez votre connexion internet.');
+        },
+      );
       final response = await http.Response.fromStream(streamedResponse);
 
       return _handleResponse(response);
+    } on TimeoutException catch (e) {
+      return {'success': false, 'message': e.message ?? 'Délai d\'attente dépassé'};
+    } on SocketException {
+      return {'success': false, 'message': 'Pas de connexion internet'};
     } catch (e) {
       return {'success': false, 'message': 'Erreur d\'upload: $e'};
     }

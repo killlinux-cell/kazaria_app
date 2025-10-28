@@ -183,6 +183,8 @@ class _FlashSalesScreenState extends State<FlashSalesScreen> {
       expandedHeight: 200,
       pinned: true,
       backgroundColor: AppColors.error,
+      foregroundColor: Colors.white, // ✅ Flèche retour blanche
+      iconTheme: const IconThemeData(color: Colors.white), // ✅ Tous les icônes blancs
       flexibleSpace: FlexibleSpaceBar(
         background: Stack(
           fit: StackFit.expand,

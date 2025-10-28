@@ -6,6 +6,7 @@ import '../utils/constants.dart';
 import '../utils/helpers.dart';
 import '../config/api_config.dart';
 import '../providers/favorites_provider.dart';
+import '../screens/products/product_details_screen.dart'; // ✅ Import pour navigation
 
 class ProductCard extends StatelessWidget {
   final ProductModel product;
@@ -29,7 +30,15 @@ class ProductCard extends StatelessWidget {
         final isProductFavorite = isFavorite ?? favoritesProvider.isFavorite(product.id);
         
         return GestureDetector(
-          onTap: onTap,
+          onTap: onTap ?? () {
+            // Navigation par défaut si onTap n'est pas fourni
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailsScreen(product: product),
+              ),
+            );
+          },
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.white,
@@ -53,20 +62,36 @@ class ProductCard extends StatelessWidget {
                     topLeft: Radius.circular(AppSizes.radiusMedium),
                     topRight: Radius.circular(AppSizes.radiusMedium),
                   ),
-                  child: CachedNetworkImage(
-                    imageUrl: '${ApiConfig.imageBaseUrl}/${product.image ?? ''}',
+                  child: Container(
                     height: 150,
                     width: double.infinity,
-                    fit: BoxFit.cover,
+                    color: AppColors.white,
+                    padding: const EdgeInsets.all(8),
+                    child: CachedNetworkImage(
+                      imageUrl: '${ApiConfig.imageBaseUrl}/${product.image ?? ''}',
+                      fit: BoxFit.contain,
+                      // Optimisation mémoire pour éviter les erreurs de décodage
+                      memCacheWidth: 400,
+                      memCacheHeight: 400,
+                      maxHeightDiskCache: 800,
+                      maxWidthDiskCache: 800,
                     placeholder: (context, url) => Container(
                       color: AppColors.background,
                       child: const Center(
-                        child: CircularProgressIndicator(),
+                        child: CircularProgressIndicator(strokeWidth: 2),
                       ),
                     ),
-                    errorWidget: (context, url, error) => Container(
-                      color: AppColors.background,
-                      child: const Icon(Icons.image_not_supported),
+                      errorWidget: (context, url, error) => Container(
+                        color: AppColors.background,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const [
+                            Icon(Icons.broken_image, size: 40, color: AppColors.textLight),
+                            SizedBox(height: 4),
+                            Text('Image indisponible', style: TextStyle(fontSize: 10, color: AppColors.textLight)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),

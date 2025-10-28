@@ -64,54 +64,76 @@ class ProductModel {
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
-    return ProductModel(
-      id: json['id'] ?? 0,
-      storeId: json['store_id'],
-      categoryId: json['category_id'] ?? 0,
-      subcategoryId: json['subcategory_id'],
-      name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
-      description: json['description'],
-      price: double.tryParse(json['price'].toString()) ?? 0.0,
-      oldPrice: json['old_price'] != null 
-          ? double.tryParse(json['old_price'].toString()) 
-          : null,
-      discountPercentage: json['discount_percentage'] != null 
-          ? double.tryParse(json['discount_percentage'].toString()) 
-          : null,
-      brand: json['brand'],
-      model: json['model'],
-      warranty: json['warranty'],
-      stock: json['stock'] ?? 0,
-      image: json['image'],
-      images: json['images'] != null 
-          ? List<String>.from(json['images']) 
-          : null,
-      attributes: json['attributes'],
-      tags: json['tags'] != null 
-          ? List<String>.from(json['tags']) 
-          : null,
-      rating: double.tryParse(json['rating'].toString()) ?? 0.0,
-      reviewsCount: json['reviews_count'] ?? 0,
-      views: json['views'] ?? 0,
-      isFeatured: json['is_featured'] ?? false,
-      isTrending: json['is_trending'] ?? false,
-      isNew: json['is_new'] ?? false,
-      isBestOffer: json['is_best_offer'] ?? false,
-      isActive: json['is_active'] ?? true,
-      createdAt: json['created_at'] != null 
-          ? DateTime.parse(json['created_at']) 
-          : null,
-      updatedAt: json['updated_at'] != null 
-          ? DateTime.parse(json['updated_at']) 
-          : null,
-      store: json['store'] != null 
-          ? StoreBasicInfo.fromJson(json['store']) 
-          : null,
-      category: json['category'] != null 
-          ? CategoryBasicInfo.fromJson(json['category']) 
-          : null,
-    );
+    try {
+      // Parse store avec gestion d'erreur
+      StoreBasicInfo? storeInfo;
+      if (json['store'] != null) {
+        if (json['store'] is Map<String, dynamic>) {
+          storeInfo = StoreBasicInfo.fromJson(json['store']);
+        } else if (json['store'] is! int) {
+          print('⚠️ [ProductModel] store invalide: ${json['store'].runtimeType}');
+        }
+      }
+      
+      // Parse category avec gestion d'erreur
+      CategoryBasicInfo? categoryInfo;
+      if (json['category'] != null) {
+        if (json['category'] is Map<String, dynamic>) {
+          categoryInfo = CategoryBasicInfo.fromJson(json['category']);
+        } else if (json['category'] is! int) {
+          print('⚠️ [ProductModel] category invalide: ${json['category'].runtimeType}');
+        }
+      }
+      
+      return ProductModel(
+        id: json['id'] ?? 0,
+        storeId: json['store_id'],
+        categoryId: json['category_id'] ?? 0,
+        subcategoryId: json['subcategory_id'],
+        name: json['name'] ?? '',
+        slug: json['slug'] ?? '',
+        description: json['description'],
+        price: double.tryParse(json['price'].toString()) ?? 0.0,
+        oldPrice: json['old_price'] != null 
+            ? double.tryParse(json['old_price'].toString()) 
+            : null,
+        discountPercentage: json['discount_percentage'] != null 
+            ? double.tryParse(json['discount_percentage'].toString()) 
+            : null,
+        brand: json['brand'],
+        model: json['model'],
+        warranty: json['warranty'],
+        stock: json['stock'] ?? 0,
+        image: json['image'],
+        images: json['images'] != null && json['images'] is List
+            ? List<String>.from(json['images']) 
+            : null,
+        attributes: json['attributes'],
+        tags: json['tags'] != null && json['tags'] is List
+            ? List<String>.from(json['tags']) 
+            : null,
+        rating: double.tryParse(json['rating'].toString()) ?? 0.0,
+        reviewsCount: json['reviews_count'] ?? 0,
+        views: json['views'] ?? 0,
+        isFeatured: json['is_featured'] ?? false,
+        isTrending: json['is_trending'] ?? false,
+        isNew: json['is_new'] ?? false,
+        isBestOffer: json['is_best_offer'] ?? false,
+        isActive: json['is_active'] ?? true,
+        createdAt: json['created_at'] != null 
+            ? DateTime.parse(json['created_at']) 
+            : null,
+        updatedAt: json['updated_at'] != null 
+            ? DateTime.parse(json['updated_at']) 
+            : null,
+        store: storeInfo,
+        category: categoryInfo,
+      );
+    } catch (e) {
+      print('💥 [ProductModel] Erreur fromJson: $e');
+      print('📊 [ProductModel] JSON: ${json.toString().substring(0, 200)}...');
+      rethrow;
+    }
   }
 
   Map<String, dynamic> toJson() {

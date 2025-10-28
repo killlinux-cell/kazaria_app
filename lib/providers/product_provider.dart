@@ -123,6 +123,8 @@ class ProductProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      print('🔄 [PRODUCT_PROVIDER] Chargement produits...');
+      
       final response = await _productService.getProducts(
         categoryId: categoryId,
         search: search,
@@ -131,22 +133,47 @@ class ProductProvider with ChangeNotifier {
         limit: limit,
       );
       
-      if (response['success']) {
-        if (page == 1) {
-          _allProducts = (response['products'] as List)
-              .map((e) => ProductModel.fromJson(e))
-              .toList();
+      if (response['success'] == true) {
+        final productsData = response['products'];
+        
+        print('📊 [PRODUCT_PROVIDER] Type de products: ${productsData.runtimeType}');
+        print('📊 [PRODUCT_PROVIDER] Nombre brut: ${productsData is List ? productsData.length : "pas une liste"}');
+        
+        if (productsData is List) {
+          final List<ProductModel> parsedProducts = [];
+          
+          for (var i = 0; i < productsData.length; i++) {
+            try {
+              final productData = productsData[i];
+              
+              if (productData is Map<String, dynamic>) {
+                parsedProducts.add(ProductModel.fromJson(productData));
+              } else {
+                print('⚠️ [PRODUCT_PROVIDER] Produit $i n\'est pas une Map: ${productData.runtimeType}');
+              }
+            } catch (e) {
+              print('❌ [PRODUCT_PROVIDER] Erreur parsing produit $i: $e');
+            }
+          }
+          
+          if (page == 1) {
+            _allProducts = parsedProducts;
+          } else {
+            _allProducts.addAll(parsedProducts);
+          }
+          
+          print('✅ [PRODUCT_PROVIDER] ${_allProducts.length} produits dans _allProducts');
         } else {
-          final newProducts = (response['products'] as List)
-              .map((e) => ProductModel.fromJson(e))
-              .toList();
-          _allProducts.addAll(newProducts);
+          print('❌ [PRODUCT_PROVIDER] products n\'est pas une List!');
+          _error = 'Format de données invalide';
         }
       } else {
-        _error = response['message'];
+        _error = response['message'] ?? 'Erreur inconnue';
+        print('❌ [PRODUCT_PROVIDER] Erreur: $_error');
       }
     } catch (e) {
       _error = e.toString();
+      print('💥 [PRODUCT_PROVIDER] Exception: $_error');
     }
 
     _isLoading = false;

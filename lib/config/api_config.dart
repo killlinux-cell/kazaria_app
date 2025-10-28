@@ -65,6 +65,9 @@ class ApiConfig {
   static const String storeToggleStatus = '$baseUrl/store/toggle-status';
   static const String storeDelete = '$baseUrl/store/delete';
 
+  // Endpoints catégories
+  static const String categories = '$baseUrl/categories';
+
   // Endpoints contact
   static const String contact = '$baseUrl/contact';
 

@@ -22,6 +22,7 @@ import '../products/products_list_screen.dart';
 import '../seller/seller_dashboard_screen.dart';
 import '../cart/cart_screen.dart';
 import '../promotions/black_friday_screen.dart';
+import '../ai/ai_chatbot_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -278,6 +279,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AIChatbotScreen(),
+            ),
+          );
+        },
+        icon: const Icon(Icons.smart_toy),
+        label: const Text('Assistant IA'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 8,
+        tooltip: 'Discuter avec l\'IA',
       ),
     );
   }

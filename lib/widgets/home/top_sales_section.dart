@@ -173,10 +173,11 @@ class _TopSaleProductCard extends StatelessWidget {
                     ),
                     child: Container(
                       width: double.infinity,
-                      color: AppColors.background,
+                      color: AppColors.white,
+                      padding: const EdgeInsets.all(8),
                       child: CachedNetworkImage(
                         imageUrl: imageUrl,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         placeholder: (context, url) => Container(
                           color: AppColors.background,
                           child: const Center(

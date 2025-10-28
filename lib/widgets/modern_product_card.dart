@@ -155,7 +155,7 @@ class _ModernProductCardState extends State<ModernProductCard>
                 widget.product.image!.startsWith('http')
                 ? widget.product.image!
                 : '${ApiConfig.imageBaseUrl}/${widget.product.image ?? ''}',
-            fit: BoxFit.cover,
+            fit: BoxFit.contain,
             placeholder: (context, url) => Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(

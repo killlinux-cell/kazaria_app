@@ -18,6 +18,7 @@ import 'language_screen.dart';
 import 'help_screen.dart';
 import '../auth/login_screen.dart';
 import '../seller/seller_dashboard_screen.dart';
+import '../seller/seller_register_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -882,7 +883,7 @@ class CirclePatternPainter extends CustomPainter {
 }
 
 extension _ProfileScreenExtension on _ProfileScreenState {
-  /// Bouton "Ma Boutique" pour les vendeurs
+  /// Bouton "Ma Boutique" pour les vendeurs ou "Devenir Vendeur"
   Widget _buildSellerStoreButton(BuildContext context, user) {
     // Debug: Afficher les informations de l'utilisateur
     if (user != null) {
@@ -892,9 +893,111 @@ extension _ProfileScreenExtension on _ProfileScreenState {
       print('🔍 [PROFILE] Aucun utilisateur connecté');
     }
     
-    // N'afficher le bouton que si l'utilisateur est vendeur
-    if (user == null || !user.isSeller) {
+    // Ne rien afficher si pas d'utilisateur
+    if (user == null) {
       return const SizedBox.shrink();
+    }
+    
+    // Si l'utilisateur n'est pas vendeur, afficher le bouton "Devenir Vendeur"
+    if (!user.isSeller) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: AppSizes.space6),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFFF6B00), Color(0xFFFF8C42)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(AppSizes.radius2XL),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFFF6B00).withOpacity(0.3),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const SellerRegisterScreen(),
+                ),
+              );
+            },
+            borderRadius: BorderRadius.circular(AppSizes.radius2XL),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSizes.paddingLarge),
+              child: Row(
+                children: [
+                  // Icône avec effet de glow
+                  Container(
+                    padding: const EdgeInsets.all(AppSizes.space3),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.25),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.white.withOpacity(0.3),
+                          blurRadius: 10,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.storefront,
+                      color: AppColors.white,
+                      size: 32,
+                    ),
+                  ),
+                  
+                  const SizedBox(width: AppSizes.space4),
+                  
+                  // Texte
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Devenir Vendeur',
+                          style: AppTextStyles.h3.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Créez votre boutique et vendez vos produits',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppColors.white.withOpacity(0.95),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Flèche avec effet
+                  Container(
+                    padding: const EdgeInsets.all(AppSizes.space2),
+                    decoration: BoxDecoration(
+                      color: AppColors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: AppColors.white,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     return Container(

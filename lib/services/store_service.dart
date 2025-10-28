@@ -98,9 +98,34 @@ class StoreService {
       print('📥 [STORE] Réponse détails: ${response.statusCode}');
 
       if (response.statusCode == 200) {
+        // Vérifier le type de données reçues
+        dynamic storeData;
+        
+        if (data is Map<String, dynamic>) {
+          // Si data est un objet, chercher 'store', 'data' ou utiliser data directement
+          storeData = data['store'] ?? data['data'];
+          
+          // Si toujours null et que data contient 'id', c'est probablement le store directement
+          if (storeData == null && data.containsKey('id')) {
+            storeData = data;
+          }
+        } else if (data is List && data.isNotEmpty) {
+          // Si data est une liste, prendre le premier élément
+          storeData = data[0];
+        }
+        
+        // Si on n'a toujours pas de données valides
+        if (storeData == null || (storeData is! Map<String, dynamic>)) {
+          print('❌ [STORE] Format de données invalide: ${data.runtimeType}');
+          return {
+            'success': false,
+            'message': 'Format de données invalide reçu du serveur',
+          };
+        }
+        
         return {
           'success': true,
-          'store': data['store'] ?? data['data'] ?? data,
+          'store': storeData,
         };
       } else {
         return {
@@ -154,11 +179,18 @@ class StoreService {
       final data = json.decode(response.body);
 
       print('📥 [STORE] Réponse produits: ${response.statusCode}');
+      print('📊 [STORE] Type de data: ${data.runtimeType}');
+      print('📊 [STORE] Contenu data: ${data is Map ? data.keys.toList() : "PAS UN MAP"}');
 
       if (response.statusCode == 200) {
+        // Vérifier le type de products
+        final productsRaw = data['products'] ?? data['data'] ?? [];
+        print('📊 [STORE] Type de products: ${productsRaw.runtimeType}');
+        print('📊 [STORE] Nombre de produits: ${productsRaw is List ? productsRaw.length : "PAS UNE LISTE"}');
+        
         return {
           'success': true,
-          'products': data['products'] ?? data['data'] ?? [],
+          'products': productsRaw,
           'pagination': data['pagination'] ?? {},
         };
       } else {

@@ -32,8 +32,19 @@ class ReviewModel {
   factory ReviewModel.fromJson(Map<String, dynamic> json) {
     // Récupérer les infos utilisateur
     final user = json['user'] as Map<String, dynamic>?;
-    final userName = user?['name'] ?? json['user_name'] ?? 'Utilisateur';
-    final userProfilePic = user?['profile_photo'] ?? json['user_profile_pic'];
+    
+    // La table users a 'nom' et 'prenoms', pas 'name'
+    String userName = 'Utilisateur';
+    if (user != null) {
+      final nom = user['nom'] ?? '';
+      final prenoms = user['prenoms'] ?? '';
+      userName = '$prenoms $nom'.trim();
+      if (userName.isEmpty) {
+        userName = user['email']?.split('@')[0] ?? 'Utilisateur';
+      }
+    }
+    
+    final userProfilePic = user?['profile_pic_url'] ?? user?['profile_photo'] ?? json['user_profile_pic'];
 
     return ReviewModel(
       id: json['id'] ?? 0,
